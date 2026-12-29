@@ -1,5 +1,9 @@
 # sendgrid-stats-exporter
 
+> Fork of [chatwork/sendgrid-stats-exporter](https://github.com/chatwork/sendgrid-stats-exporter), which has had no
+> commit since January 2023, to keep Go, the dependencies and the base image up to date. Same flags and metrics.
+> Image: `ghcr.io/dentalmonitoring/sendgrid-stats-exporter`, pushed for each `v*` tag.
+
 Prometheus exporter for SendGrid daily metrics exposed by SendGrid Stats API(v3).
 
     +---------------------------+                          +------------+                        +--------------+
@@ -34,6 +38,7 @@ Flags:
       --sendgrid.location=""    [Optional] Set a zone name.(e.g. 'Asia/Tokyo') The default is UTC.
       --sendgrid.time-offset=0  [Optional] Specify the offset in second from UTC as an integer.(e.g. '32400') This needs to be set along with location.
       --sendgrid.accumulated-metrics=False [Optional] Accumulated SendGrid Metrics by month, to calculate monthly email limit.
+      --sendgrid.account-metrics     [Optional] Export the sender reputation and the type of the account. The API key needs the user.account.read scope.
       --log.level=info        Only log messages with the given severity or above. One of: [debug, info, warn, error]
       --log.format=logfmt     Output format of log messages. One of: [logfmt, json]
       --version               Show application version.

@@ -1,18 +1,17 @@
-FROM golang:1.18.2 as build
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS build
 
-COPY ./ /go/src/github.com/chatwork/sendgrid-stats-exporter
-WORKDIR /go/src/github.com/chatwork/sendgrid-stats-exporter
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY *.go ./
+ARG TARGETOS TARGETARCH VERSION=dev COMMIT=unknown
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath \
+    -ldflags "-s -w -X github.com/prometheus/common/version.Version=$VERSION -X main.gitCommit=$COMMIT" \
+    -o /bin/exporter .
 
-RUN go mod download \
-#    && go test ./... \
-    && CGO_ENABLED=0 GOOS=linux go build -o /bin/exporter
+# CA certificates only: no shell, no package manager
+FROM gcr.io/distroless/static-debian13:nonroot
 
-FROM alpine:3.15
-
-RUN apk --no-cache add ca-certificates \
-     && addgroup exporter \
-     && adduser -S -G exporter exporter
-USER exporter
 COPY --from=build /bin/exporter /bin/exporter
 
 ENTRYPOINT [ "/bin/exporter" ]

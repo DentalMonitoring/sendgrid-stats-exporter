@@ -1,16 +1,18 @@
 package main
 
 import (
+	"log/slog"
 	"time"
 
-	"github.com/go-kit/log"
-	"github.com/go-kit/log/level"
 	"github.com/jinzhu/now"
 	"github.com/prometheus/client_golang/prometheus"
 )
 
 type Collector struct {
-	logger log.Logger
+	logger *slog.Logger
+
+	accountInfo *prometheus.Desc
+	reputation  *prometheus.Desc
 
 	blocks           *prometheus.Desc
 	bounceDrops      *prometheus.Desc
@@ -30,10 +32,22 @@ type Collector struct {
 	unsubscribes     *prometheus.Desc
 }
 
-func collector(logger log.Logger) *Collector {
+func collector(logger *slog.Logger) *Collector {
 	return &Collector{
 		logger: logger,
 
+		accountInfo: prometheus.NewDesc(
+			prometheus.BuildFQName(namespace, "", "account_info"),
+			"Type of the account (free or paid) as a label, always 1",
+			[]string{"user_name", "type"},
+			nil,
+		),
+		reputation: prometheus.NewDesc(
+			prometheus.BuildFQName(namespace, "", "reputation"),
+			"Sender reputation of the account, from 0 to 100",
+			[]string{"user_name"},
+			nil,
+		),
 		blocks: prometheus.NewDesc(
 			prometheus.BuildFQName(namespace, "", "blocks"),
 			"blocks",
@@ -134,6 +148,25 @@ func collector(logger log.Logger) *Collector {
 }
 
 func (c *Collector) Collect(ch chan<- prometheus.Metric) {
+	if *accountMetrics {
+		c.collectAccount(ch)
+	}
+	c.collectStats(ch)
+}
+
+func (c *Collector) collectAccount(ch chan<- prometheus.Metric) {
+	account, err := getAccount()
+	if err != nil {
+		c.logger.Error("Failed to collect the SendGrid account", "err", err)
+
+		return
+	}
+
+	ch <- prometheus.MustNewConstMetric(c.accountInfo, prometheus.GaugeValue, 1, *sendGridUserName, account.Type)
+	ch <- prometheus.MustNewConstMetric(c.reputation, prometheus.GaugeValue, account.Reputation, *sendGridUserName)
+}
+
+func (c *Collector) collectStats(ch chan<- prometheus.Metric) {
 	var today time.Time
 
 	if *location != "" && *timeOffset != 0 {
@@ -150,7 +183,7 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 
 	statistics, err := collectByDate(queryDate, today)
 	if err != nil {
-		level.Error(c.logger).Log(err)
+		c.logger.Error("Failed to collect the SendGrid stats", "err", err)
 
 		return
 	}
