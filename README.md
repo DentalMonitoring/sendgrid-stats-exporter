@@ -1,5 +1,9 @@
 # sendgrid-stats-exporter
 
+> Fork of [chatwork/sendgrid-stats-exporter](https://github.com/chatwork/sendgrid-stats-exporter), which has had no
+> commit since January 2023, to keep Go, the dependencies and the base image up to date. Same flags and metrics.
+> Image: `ghcr.io/dentalmonitoring/sendgrid-stats-exporter`, pushed for each `v*` tag.
+
 Prometheus exporter for SendGrid daily metrics exposed by SendGrid Stats API(v3).
 
     +---------------------------+                          +------------+                        +--------------+
