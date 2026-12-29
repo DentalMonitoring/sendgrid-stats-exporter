@@ -3,6 +3,8 @@ package main
 import "github.com/prometheus/client_golang/prometheus"
 
 func (c *Collector) Describe(ch chan<- *prometheus.Desc) {
+	ch <- c.accountInfo
+	ch <- c.reputation
 	ch <- c.blocks
 	ch <- c.bounceDrops
 	ch <- c.bounces

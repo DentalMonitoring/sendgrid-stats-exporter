@@ -11,7 +11,8 @@ import (
 )
 
 const (
-	endpoint = "https://api.sendgrid.com/v3/stats"
+	endpoint        = "https://api.sendgrid.com/v3/stats"
+	accountEndpoint = "https://api.sendgrid.com/v3/user/account"
 )
 
 type Metrics struct {
@@ -40,6 +41,34 @@ type Stat struct {
 type Statistics struct {
 	Date  string  `json:"date,omitempty"`
 	Stats []*Stat `json:"stats,omitempty"`
+}
+
+type Account struct {
+	Type       string  `json:"type"`
+	Reputation float64 `json:"reputation"`
+}
+
+func getAccount() (*Account, error) {
+	req, err := http.NewRequest(http.MethodGet, accountEndpoint, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", *sendGridAPIKey))
+
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("status code = %d", res.StatusCode)
+	}
+
+	account := &Account{}
+
+	return account, json.NewDecoder(res.Body).Decode(account)
 }
 
 func collectByDate(timeStart time.Time, timeEnd time.Time) ([]*Statistics, error) {
