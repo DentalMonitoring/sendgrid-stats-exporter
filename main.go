@@ -57,6 +57,10 @@ var (
 		"sendgrid.accumulated-metrics",
 		"[Optional] Accumulated SendGrid Metrics by month, to calculate monthly email limit.",
 	).Default("False").Envar("SENDGRID_ACCUMULATED_METRICS").Bool()
+	accountMetrics = kingpin.Flag(
+		"sendgrid.account-metrics",
+		"[Optional] Export the sender reputation and the type of the account. The API key needs the user.account.read scope.",
+	).Default("False").Envar("SENDGRID_ACCOUNT_METRICS").Bool()
 )
 
 func main() {
